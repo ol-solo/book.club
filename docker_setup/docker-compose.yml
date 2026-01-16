@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: book_club_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - book_club_network
+
+  bot:
+    build:
+      context: ..
+      dockerfile: docker_setup/Dockerfile
+    container_name: book_club_bot
+    environment:
+      # Telegram Bot
+      BOT_TOKEN: ${BOT_TOKEN}
+      GROUP_CHAT_ID: ${GROUP_CHAT_ID}
+      
+      # PostgreSQL Database
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: book_club
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - book_club_network
+
+volumes:
+  postgres_data:
+
+networks:
+  book_club_network:
+    driver: bridge

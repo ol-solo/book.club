@@ -1,0 +1,10 @@
+aiogram==3.0.0
+asyncpg
+aiohttp
+beautifulsoup4
+lxml
+fake-useragent
+python-dotenv
+pandas
+openpyxl
+keyboa
